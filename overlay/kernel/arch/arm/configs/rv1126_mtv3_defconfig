@@ -323,17 +323,27 @@ CONFIG_ROCKCHIP_MPP_VEPU2=y
 CONFIG_ROCKCHIP_MPP_IEP2=y
 CONFIG_ROCKCHIP_RGA2=y
 #Wifi / BT
-CONFIG_BT=y
-CONFIG_BT_HCIUART=y
-CONFIG_BT_HCIUART_H4=y
-CONFIG_BT_RFCOMM=y
-CONFIG_BT_RFCOMM_TTY=y
-CONFIG_WL_ROCKCHIP=y
-CONFIG_WIFI_LOAD_DRIVER_WHEN_KERNEL_BOOTUP=y 
-CONFIG_BCMDHD=y
-CONFIG_BCMDHD_SDIO=y
-CONFIG_BCMDHD_STATIC_IF=y
-CONFIG_CFG80211=y
+# Bluetooth (AP6255) ВРЕМЕННО выключен вместе с WiFi; узел wireless-bluetooth в dts уже
+# disabled. Вернуть: удалить строку "is not set" и раскомментировать строки "#~"
+# (в т. ч. CONFIG_RFKILL и CONFIG_RFKILL_RK ниже — rfkill-драйверы питания WiFi/BT).
+# CONFIG_BT is not set
+#~ CONFIG_BT=y
+#~ CONFIG_BT_HCIUART=y
+#~ CONFIG_BT_HCIUART_H4=y
+#~ CONFIG_BT_RFCOMM=y
+#~ CONFIG_BT_RFCOMM_TTY=y
+# WiFi (AP6255, bcmdhd) ВРЕМЕННО выключен. Узлы wireless-wlan и &sdio в dts уже
+# disabled, но встроенный драйвер при загрузке всё равно стартовал и дёргал питание
+# модуля (wifi_platform_set_power, PULL WL_REG_ON(-1) HIGH). Вернуть WiFi: удалить две
+# строки "is not set" и раскомментировать строки "#~" (в т. ч. CONFIG_AP6XXX ниже).
+# CONFIG_WL_ROCKCHIP is not set
+# CONFIG_CFG80211 is not set
+#~ CONFIG_WL_ROCKCHIP=y
+#~ CONFIG_WIFI_LOAD_DRIVER_WHEN_KERNEL_BOOTUP=y
+#~ CONFIG_BCMDHD=y
+#~ CONFIG_BCMDHD_SDIO=y
+#~ CONFIG_BCMDHD_STATIC_IF=y
+#~ CONFIG_CFG80211=y
 
 # CONFIG_WIFI_BUILD_MODULE is not set          
 
@@ -345,7 +355,7 @@ CONFIG_BLK_DEV_LOOP=y
 CONFIG_BLK_DEV_LOOP_MIN_COUNT=8
 CONFIG_USB_SUPPORT=y
 
-CONFIG_AP6XXX=y
+#~ CONFIG_AP6XXX=y
 CONFIG_LEDS_TRIGGER_ONESHOT=y
 CONFIG_LEDS_TRIGGER_HEARTBEAT=y
 CONFIG_LEDS_TRIGGER_DEFAULT_ON=y
@@ -362,6 +372,7 @@ CONFIG_CGROUPS=y
 CONFIG_CHECKPOINT_RESTORE=y
 CONFIG_PROC_CHILDREN=y
 CONFIG_ROCKCHIP_EMMC_IOMUX=y
-CONFIG_RFKILL=y
-CONFIG_RFKILL_RK=y
+# CONFIG_RFKILL is not set
+#~ CONFIG_RFKILL=y
+#~ CONFIG_RFKILL_RK=y
 CONFIG_SYNC_FILE=y

@@ -1,0 +1,40 @@
+From dca4482e2c283aea9c07494934da791261b157e7 Mon Sep 17 00:00:00 2001
+From: MTV3 builder <builder@mtv3-sdk>
+Date: Fri, 11 Dec 2026 21:46:55 +0000
+Subject: [PATCH] mmc: block: do not link the prebuilt mmc_blk_data archive
+
+Firefly's kernel links a source-less archive (drivers/mmc/core/mmc_blk_data: drm_main, drm_set_cpu_serial, drm_mmc_get_cid, HMAC-SHA) into mmc_block and calls mmc_blk_data_init()/mmc_blk_data_deinit() from the eMMC probe/remove path. Its late initcall mdev_misc_init prints a line of binary garbage and never returns on the MTV3 board, so the kernel hangs before init. Drop the archive from the build together with its two call sites.
+
+diff --git a/drivers/mmc/core/Makefile b/drivers/mmc/core/Makefile
+index ebac155b9..eb8c76901 100644
+--- a/drivers/mmc/core/Makefile
++++ b/drivers/mmc/core/Makefile
+@@ -19,4 +19,3 @@ mmc_block-objs			:= block.o queue.o
+ obj-$(CONFIG_MMC_TEST)		+= mmc_test.o
+ obj-$(CONFIG_SDIO_UART)		+= sdio_uart.o
+ mmc_core-$(CONFIG_MMC_CRYPTO)	+= crypto.o
+-mmc_block-objs          += mmc_blk_data
+diff --git a/drivers/mmc/core/block.c b/drivers/mmc/core/block.c
+index 445d8a500..34b80e712 100644
+--- a/drivers/mmc/core/block.c
++++ b/drivers/mmc/core/block.c
+@@ -2939,9 +2939,6 @@ static int mmc_blk_probe(struct mmc_card *card)
+ 			goto out;
+ 	}
+ 
+-    if (card->host->restrict_caps & RESTRICT_CARD_TYPE_EMMC) {
+-        mmc_blk_data_init(md);
+-    }
+ 
+ 	/* Add two debugfs entries */
+ 	mmc_blk_add_debugfs(card, md);
+@@ -2977,9 +2974,6 @@ static void mmc_blk_remove(struct mmc_card *card)
+ 		this_card = NULL;
+ 	#endif
+ 
+-    if (card->host->restrict_caps & RESTRICT_CARD_TYPE_EMMC) {
+-        mmc_blk_data_deinit(md);
+-    }
+ 
+ 	mmc_blk_remove_parts(card, md);
+ 	pm_runtime_get_sync(&card->dev);
