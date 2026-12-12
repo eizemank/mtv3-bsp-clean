@@ -3,7 +3,7 @@
 
 # Base configuration includes
 #include "base.config"
-#include "base_extra.config" 
+#include "base_extra.config"
 #include "debug.config"
 #include "rv1126_rv1109_arm.config"
 
